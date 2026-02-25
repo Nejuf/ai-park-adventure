@@ -232,6 +232,16 @@
     transform: translateX(4px);
   }
 
+  .choice.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+  .choice.disabled:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.12);
+  }
+
   .choice .choice-tag {
     display: inline-block;
     font-size: 0.65rem;
@@ -340,6 +350,13 @@
     font-size: 1rem;
     font-weight: 700;
     color: #333;
+  }
+
+  .bill-ratings-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 1rem;
+    text-align: center;
   }
 
   .restart-btn {
@@ -468,8 +485,8 @@ const scenes = [
     question: 'Where will you stay?',
     costs: [],
     choices: [
-      { text: '🏰 Disney official hotel — 2 nights', cost: 750, note: 'Includes shuttle and early park entry.', next: 3, data: { hotel: 'disney' } },
-      { text: '🏩 Off-site hotel — 2 nights', cost: 260, note: 'Much cheaper. You\'ll figure out transportation.', next: 3, data: { hotel: 'offsite' } },
+      { text: '🏰 Disney official hotel — 2 nights', cost: 750, note: 'Includes shuttle and early park entry.', next: 3, data: { hotel: 'disney' }, enjoyment: 10 },
+      { text: '🏩 Off-site hotel — 2 nights', cost: 260, note: 'Much cheaper. You\'ll figure out transportation.', next: 3, data: { hotel: 'offsite' }, enjoyment: -5 },
     ]
   },
 
@@ -484,8 +501,8 @@ const scenes = [
     question: 'How will the family get to Anaheim?',
     costs: [],
     choices: [
-      { text: '🚗 Drive down — road trip!', cost: 85, note: 'Gas, tolls, and 6 hours of "are we there yet."', next: 4, data: { travel: 'drive' } },
-      { text: '✈️ Fly — 4 tickets, round trip', cost: 960, note: 'An hour in the air instead of six on the road.', next: 4, data: { travel: 'fly' } },
+      { text: '🚗 Drive down — road trip!', cost: 85, label: 'Gas & tolls (outbound trip)', note: 'Gas, tolls, and 6 hours of "are we there yet." Return trip billed separately.', next: 4, data: { travel: 'drive' } },
+      { text: '✈️ Fly — 4 tickets', cost: 480, label: 'Flights — 4 tickets (outbound)', note: 'An hour in the air instead of six on the road. Return flights billed separately.', next: 4, data: { travel: 'fly' } },
     ]
   },
 
@@ -499,42 +516,25 @@ const scenes = [
       '"Free parking" at the Disney hotel covers the hotel lot only — the park\'s own parking structure is a separate charge.'
     ],
     question: 'How do you get from the hotel to the park?',
-    costs: (choices) => {
-      // Auto-charge park parking for drive + off-site combo
-      const drove = choices.find(c => c.data?.travel === 'drive');
-      const offsite = choices.find(c => c.data?.hotel === 'offsite');
-      const alreadyCharged = state.lineItems.find(item => item.label === 'Park parking (2 days)');
-      if (drove && offsite && !alreadyCharged) {
-        return [{ label: 'Park parking (2 days)', amount: 80 }];
-      }
-      return [];
-    },
+    costs: [],
     choices: (choices) => {
-      const flew   = choices.find(c => c.data?.travel === 'fly');
-      const drove  = choices.find(c => c.data?.travel === 'drive');
       const disney = choices.find(c => c.data?.hotel === 'disney');
-      const offsite= choices.find(c => c.data?.hotel === 'offsite');
+      const drove  = choices.find(c => c.data?.travel === 'drive');
+      const opts = [];
 
-      if (flew && disney) {
-        return [
-          { text: '🛎️ Take the free Disney resort shuttle', cost: 0, note: 'One of the few actual perks of staying on-site.', next: 5, enjoyment: 5 }
-        ];
-      } else if (flew && offsite) {
-        return [
-          { text: '🚌 Take the paid hotel shuttle to the park', cost: 144, note: 'Runs morning and evening. Adds up over two days.', next: 5, enjoyment: -5 },
-          { text: '🚗 Uber to the park', cost: 100, note: 'Convenient, but that\'s twice a day for two days.', next: 5, enjoyment: -3 },
-        ];
-      } else if (drove && disney) {
-        return [
-          { text: '🛎️ Use the free Disney resort shuttle', cost: 0, note: 'Leave the car at the hotel. Genuinely smart.', next: 5, enjoyment: 5 },
-          { text: '🚗 Drive your own car to the park parking structure', cost: 80, note: 'You have the car here. Might as well.', next: 5, enjoyment: -5 },
-        ];
-      } else {
-        // drove + offsite: parking auto-charged via costs function above
-        return [
-          { text: '🚗 Drive to the Disneyland parking structure', cost: 0, note: 'Parking sorted. Into the lot you go.', next: 5, enjoyment: -5 }
-        ];
+      opts.push(
+        disney
+          ? { text: '🛎️ Take the free Disney resort shuttle', label: 'Disney resort shuttle', cost: 0, note: 'One of the few actual perks of staying on-site.', next: 5, enjoyment: 5 }
+          : { text: '🚌 Take the paid hotel shuttle to the park', label: 'Hotel shuttle to park (2 days)', cost: 144, note: 'Runs morning and evening. Adds up over two days.', next: 5, enjoyment: -5 }
+      );
+
+      opts.push({ text: '🚗 Uber to the park', label: 'Uber to/from park (2 days)', cost: 100, note: 'Convenient, but that\'s twice a day for two days.', next: 5, enjoyment: -3 });
+
+      if (drove) {
+        opts.push({ text: '🚗 Drive + park at the Disneyland structure', label: 'Park parking (2 days)', cost: 80, note: 'You drove here. Might as well use the car.', next: 5, enjoyment: -5 });
       }
+
+      return opts;
     }
   },
 
@@ -567,9 +567,9 @@ const scenes = [
     question: 'What will the family eat?',
     costs: [],
     choices: [
-      { text: '🍔 Counter service lunch for the family', cost: 90, note: 'Burgers, fries, 4 drinks. No characters.', next: 7, data: { lunch: 'counter' } },
-      { text: '🎭 Character dining — meet characters while you eat', cost: 196, note: 'Book 60 days in advance or it\'s gone.', next: 7, data: { lunch: 'character' }, enjoyment: 10 },
-      { text: '🥪 Snacks only — we\'ll survive', cost: 55, note: 'Churros, popcorn, pretzels. It adds up fast.', next: 7, data: { lunch: 'snacks' } },
+      { text: '🍔 Counter service meals for the family', cost: 270, label: 'Counter service meals (3 days)', note: 'Burgers, fries, 4 drinks. No characters. Covers all 3 days.', next: 7, data: { lunch: 'counter' } },
+      { text: '🎭 Character dining — meet characters while you eat', cost: 196, label: 'Character dining lunch', note: 'Sold out — reservations require 60 days advance booking.', next: 7, data: { lunch: 'character' }, disabled: true },
+      { text: '🥪 Snacks only — we\'ll survive', cost: 165, label: 'Snacks & quick bites (3 days)', note: 'Churros, popcorn, pretzels. Covers all 3 days.', next: 7, data: { lunch: 'snacks' } },
     ]
   },
 
@@ -584,11 +584,16 @@ const scenes = [
     ],
     question: 'The gift shop is right there...',
     costs: [],
-    choices: [
-      { text: '🎩 Mickey ears for the kids', cost: 70, note: 'Two pairs. They\'ll want them.', next: 8, enjoyment: 5 },
-      { text: '📸 PhotoPass for the family + ears for everyone', cost: 209, note: 'Unlimited park photos plus ears for all four.', next: 8, enjoyment: 10 },
-      { text: '🙅 We are not buying anything', cost: 0, note: '(You won\'t make it.)', next: 8, enjoyment: 3 },
-    ]
+    choices: (choices) => {
+      const hasPhotoIncluded = choices.find(c => ['multi', 'premier'].includes(c.data?.ll));
+      return [
+        { text: '🎩 Mickey ears for the kids', label: 'Mickey ears (×2)', cost: 70, note: 'Two pairs. They\'ll want them.', next: 8, enjoyment: 5 },
+        hasPhotoIncluded
+          ? { text: '📸 Ears for everyone (PhotoPass included free with your pass)', label: 'Mickey ears (×4) — PhotoPass included', cost: 140, note: 'PhotoPass is included with your Lightning Lane pass.', next: 8, enjoyment: 10 }
+          : { text: '📸 PhotoPass for the family + ears for everyone', label: 'PhotoPass + Mickey ears (×4)', cost: 209, note: 'Unlimited park photos plus ears for all four.', next: 8, enjoyment: 10 },
+        { text: '🙅 We are not buying anything', cost: 0, note: '(You won\'t make it.)', next: 8, enjoyment: 3 },
+      ];
+    }
   },
 
   // 8: Heading Home
@@ -601,7 +606,14 @@ const scenes = [
       'Three weeks later, you open the credit card statement.'
     ],
     question: 'One last thing before you go...',
-    costs: [{ label: 'Blue Bayou dinner', amount: 95, enjoyment: 8 }],
+    costs: (choices) => {
+      const items = [{ label: 'Blue Bayou dinner', amount: 95, enjoyment: 8 }];
+      if (choices.find(c => c.data?.travel === 'fly'))
+        items.push({ label: 'Flights — 4 tickets (return)', amount: 480 });
+      if (choices.find(c => c.data?.travel === 'drive'))
+        items.push({ label: 'Gas & tolls (return trip)', amount: 85 });
+      return items;
+    },
     choices: [
       { text: '📬 Open the bill...', cost: 0, next: 'bill' },
     ]
@@ -615,9 +627,9 @@ const llTypeScene = {
   title: 'Which Lightning Lane Pass?',
   body: [
     'There are three tiers. None of them are cheap, and none of them are priced consistently.',
-    '<strong style="color:var(--gold)">Multi Pass</strong>: Up to 3 rides per day. Each ride requires reserving a 1-hour return window — show up outside that window and you\'re out of luck. Tier 1 rides (the most popular) are limited to just 1 advance reservation. Several top attractions — including Tron Lightcycle Run — are <em>not available</em> with Multi Pass at all. Can be booked 3 days ahead, or 7 days if staying at a Disney resort.',
-    '<strong style="color:var(--gold)">Single Pass</strong>: One individual Lightning Lane reservation per pass. Also requires showing up within a 1-hour return window. Up to 2 purchases per day.',
-    '<strong style="color:var(--gold)">Premier Pass</strong>: Every Lightning Lane attraction in the park, once each, with no return windows. Walk up and tap in whenever you want.',
+    '<strong style="color:var(--gold)">Multi Pass</strong>: Up to 3 rides per day. Each ride requires reserving a 1-hour return window — show up outside that window and you\'re out of luck. Tier 1 rides (the most popular) are limited to just 1 advance reservation. Several top attractions — including Star Wars: Rise of the Resistance — are <em>not available</em> with Multi Pass at all. Can be booked 3 days ahead, or 7 days if staying at a Disney resort — but return windows sell out fast.',
+    '<strong style="color:var(--gold)">Single Pass</strong>: One individual Lightning Lane reservation per pass. Also requires showing up within a 1-hour return window — and those windows sell out. Up to 2 purchases per day.',
+    '<strong style="color:var(--gold)">Premier Pass</strong>: Every Lightning Lane attraction in the park, once each, with no return windows. Walk up and tap in whenever you want. Premier Pass can only be purchased up to 7 days in advance for Disney Resort guests, or just 3 days in advance for everyone else — and booking windows sell out.',
     'Prices change every single day. You won\'t know the exact total until you open the app at the park and purchase.'
   ],
   question: 'Which Lightning Lane pass?',
@@ -626,7 +638,7 @@ const llTypeScene = {
     {
       text: '⚡ Multi Pass — up to 3 rides with reserved windows',
       cost: (ch) => ch.find(c => c.data?.season === 'peak') ? 140 : 100,
-      note: 'Tier 1 limited to 1 advance pick. Tron not included. 1-hour windows required.',
+      note: 'Tier 1 limited to 1 advance pick. Rise of the Resistance not included. 1-hour windows required.',
       next: 6,
       data: { ll: 'multi' },
       enjoyment: -3
@@ -650,14 +662,14 @@ const llTypeScene = {
   ]
 };
 
-// Multi pass: Tron rejection
+// Multi pass: Rise of the Resistance rejection
 const llTronRejectScene = {
-  tag: 'Day 2 · Tron Lightcycle',
+  tag: 'Day 2 · Rise of the Resistance',
   emoji: '❌',
   title: 'Multi Pass Doesn\'t Work Here',
   defaultMood: 'shocked',
   body: [
-    'The kids sprint to Tron Lightcycle Run. You tap your Multi Pass at the Lightning Lane entrance. Red X.',
+    'The kids sprint to Star Wars: Rise of the Resistance. You tap your Multi Pass at the Lightning Lane entrance. Red X.',
     '"This attraction is not available with Lightning Lane Multi Pass. A Single Pass is required."',
     'You check the app. A handful of return windows are still available for today.'
   ],
@@ -677,14 +689,13 @@ const llWindowMissedScene = {
   defaultMood: 'worried',
   body: [
     'Over lunch, you lost track of time.',
-    'Lightning Lane Multi Pass and Single Pass both require you to show up within a 1-hour return window. Yours expired 20 minutes ago. The app wants you to rebook — but most of the remaining windows are gone.',
+    'Lightning Lane Multi Pass and Single Pass both require you to show up within a 1-hour return window. Yours expired 20 minutes ago. Every remaining window for the rest of the day is gone.',
     'You stare at the screen. The kids eat their churros, blissfully unaware.'
   ],
   question: 'Now what?',
   costs: [],
   choices: [
-    { text: '📱 Rebook whatever windows are still available', cost: 0, note: 'You\'ll get something. Just not what you wanted.', next: 7, enjoyment: -5 },
-    { text: '😤 Accept the loss — wait standby for one more ride', cost: 0, note: 'At least the line keeps the kids occupied.', next: 7, enjoyment: -10 },
+    { text: '😤 Accept it and keep moving', cost: 0, note: 'At least the churros were good.', next: 7, enjoyment: -10 },
   ]
 };
 
@@ -696,7 +707,7 @@ const llPremierScene = {
   defaultMood: 'happy',
   body: [
     'No windows. No app refreshing. No return times to track.',
-    'Space Mountain. Tron Lightcycle Run. Guardians of the Galaxy. Indiana Jones. You tap in at each Lightning Lane entrance and the cast member waves you straight through every time.',
+    'Space Mountain. Star Wars: Rise of the Resistance. Guardians of the Galaxy. Indiana Jones. You tap in at each Lightning Lane entrance and the cast member waves you straight through every time.',
     'The kids are delighted. You are, for this specific afternoon, temporarily at peace with the price.'
   ],
   question: 'Keep going?',
@@ -845,7 +856,8 @@ function renderScene(sceneIndex) {
     : '';
 
   const choicesHTML = choices.map((c, i) => `
-    <button class="choice" onclick="makeChoice('${sceneIndex}', ${i})">
+    <button class="choice${c.disabled ? ' disabled' : ''}"
+      ${c.disabled ? 'disabled' : `onclick="makeChoice('${sceneIndex}', ${i})"`}>
       ${c.tag ? `<span class="choice-tag">${c.tag}</span><br>` : ''}
       ${c.text}
       ${c.note ? `<span class="fine-print">* ${c.note}</span>` : ''}
@@ -872,9 +884,10 @@ function makeChoice(sceneIndex, choiceIndex) {
   const choice = choices[choiceIndex];
   const costVal = typeof choice.cost === 'function' ? choice.cost(state.choices) : choice.cost;
   const enjoymentDelta = choice.enjoyment ?? null;
+  const label = choice.label || choice.text;
 
   if (costVal > 0) {
-    addCost(costVal, choice.text, enjoymentDelta);
+    addCost(costVal, label, enjoymentDelta);
   } else if (enjoymentDelta !== null) {
     updateEnjoyment(enjoymentDelta);
   }
@@ -910,6 +923,14 @@ function enjoymentRating() {
   return '🫠 Generational Trauma';
 }
 
+function walletRating(score) {
+  if (score >= 80) return '💰 Found the Deals';
+  if (score >= 60) return '💳 Reasonable Spender';
+  if (score >= 40) return '💸 You Lived a Little';
+  if (score >= 20) return '🏦 Investment-Level Trip';
+  return '🪙 Financially Shattered';
+}
+
 function renderBill() {
   setMood('shocked');
   renderProgress(STEPS.length - 1);
@@ -920,14 +941,23 @@ function renderBill() {
   const perDay = (finalTotal / 2).toFixed(2);
   const perPerson = (finalTotal / 4).toFixed(2);
 
-  const lineItemsHTML = state.lineItems.map(item => `
+  const lineItemsHTML = state.lineItems.map(item => {
+    const amtStr = `$${typeof item.amount === 'number' ? item.amount.toFixed(2) : item.amount}`;
+    const amtDisplay = (typeof item.amount === 'number' && item.amount > 200) ? `<strong>${amtStr}</strong>` : amtStr;
+    return `
     <div class="bill-line">
       <span>${item.label}</span>
-      <span>$${typeof item.amount === 'number' ? item.amount.toFixed(2) : item.amount}</span>
+      <span>${amtDisplay}</span>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   const rating = enjoymentRating();
+  const enjoymentEmoji = state.enjoyment >= 70 ? '😊' : state.enjoyment >= 45 ? '😐' : '😰';
+
+  const walletScore = Math.max(0, Math.min(100, Math.round(100 - finalTotal / 45)));
+  const walletLabel = walletRating(walletScore);
+  const walletEmoji = walletScore >= 70 ? '😊' : walletScore >= 40 ? '😐' : '😰';
 
   container.innerHTML = `
     <div class="scene" style="background:rgba(255,255,255,0.03);">
@@ -941,7 +971,7 @@ function renderBill() {
       ${lineItemsHTML}
       <div class="bill-line tax-line">
         <span>Taxes &amp; fees (est. 9.5% CA)</span>
-        <span>$${taxAmount.toFixed(2)}</span>
+        <span>${taxAmount > 200 ? `<strong>$${taxAmount.toFixed(2)}</strong>` : `$${taxAmount.toFixed(2)}`}</span>
       </div>
       <div class="bill-total">
         <span>TOTAL CHARGED</span>
@@ -952,8 +982,16 @@ function renderBill() {
         $${(finalTotal / 8).toFixed(2)}/person/day
       </p>
       <div class="bill-enjoyment">
-        <p class="bill-enjoyment-label">Your Enjoyment Rating</p>
-        <p class="bill-enjoyment-score">${rating} &nbsp;·&nbsp; ${state.enjoyment}/100</p>
+        <div class="bill-ratings-row">
+          <div>
+            <p class="bill-enjoyment-label">Enjoyment Rating</p>
+            <p class="bill-enjoyment-score">${enjoymentEmoji} ${rating} &nbsp;·&nbsp; ${state.enjoyment}/100</p>
+          </div>
+          <div>
+            <p class="bill-enjoyment-label">Wallet Rating</p>
+            <p class="bill-enjoyment-score">${walletEmoji} ${walletLabel} &nbsp;·&nbsp; ${walletScore}/100</p>
+          </div>
+        </div>
       </div>
     </div>
     <div class="scene" style="background:rgba(255,82,82,0.05);border-color:rgba(255,82,82,0.2);margin-top:1rem;">
