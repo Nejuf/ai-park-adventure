@@ -324,6 +324,15 @@
     color: #c62828;
   }
 
+  @keyframes totalFlash {
+    0%   { color: #c62828; }
+    30%  { color: #ff1744; text-shadow: 0 0 16px rgba(255,23,68,0.7); }
+    100% { color: #c62828; }
+  }
+  .bill-total--flash {
+    animation: totalFlash 0.6s ease forwards;
+  }
+
   .bill-perday {
     text-align: center;
     font-size: 0.75rem;
@@ -975,13 +984,13 @@ function renderBill() {
       </div>
       <div class="bill-total">
         <span>TOTAL CHARGED</span>
-        <span>$${finalTotal.toFixed(2)}</span>
+        <span>$0.00</span>
       </div>
-      <p class="bill-perday">
+      <p class="bill-perday" style="opacity:0">
         $${perDay}/day · $${perPerson}/person ·
         $${(finalTotal / 8).toFixed(2)}/person/day
       </p>
-      <div class="bill-enjoyment">
+      <div class="bill-enjoyment" style="opacity:0">
         <div class="bill-ratings-row">
           <div>
             <p class="bill-enjoyment-label">Enjoyment Rating</p>
@@ -1007,7 +1016,53 @@ function renderBill() {
   `;
 
   document.getElementById('tagline').textContent = '"Where every memory is priceless. The rest, we itemize."';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  container.querySelector('.bill').scrollIntoView({ behavior: 'smooth' });
+
+  // Dramatic bill reveal animation
+  const billLines = container.querySelectorAll('.bill .bill-line, .bill .tax-line');
+  const totalAmountEl = container.querySelector('.bill-total span:last-child');
+  const perdayEl = container.querySelector('.bill-perday');
+  const enjoymentEl = container.querySelector('.bill-enjoyment');
+
+  billLines.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  });
+
+  const STAGGER = 300;
+  const START_DELAY = 200;
+  billLines.forEach((el, i) => {
+    setTimeout(() => {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    }, START_DELAY + i * STAGGER);
+  });
+
+  const countUpStart = START_DELAY + billLines.length * STAGGER + 300;
+  setTimeout(() => {
+    const duration = 900;
+    const t0 = Date.now();
+    function tick() {
+      const elapsed = Date.now() - t0;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      totalAmountEl.textContent = '$' + (eased * finalTotal).toFixed(2);
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        totalAmountEl.textContent = '$' + finalTotal.toFixed(2);
+        totalAmountEl.closest('.bill-total').classList.add('bill-total--flash');
+        setTimeout(() => {
+          [perdayEl, enjoymentEl].forEach(el => {
+            el.style.transition = 'opacity 0.5s ease';
+            el.style.opacity = '1';
+          });
+        }, 500);
+      }
+    }
+    requestAnimationFrame(tick);
+  }, countUpStart);
 }
 
 function restartGame() {

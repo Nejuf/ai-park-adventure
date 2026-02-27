@@ -3,6 +3,9 @@ set -e
 
 APP_NAME="to-disney"
 
+# Ensure flyctl is on PATH (installed to ~/.fly/bin by default)
+export PATH="$HOME/.fly/bin:$PATH"
+
 # Check flyctl is installed
 if ! command -v fly &> /dev/null; then
     echo "flyctl not found. Install it: https://fly.io/docs/hands-on/install-flyctl/"
