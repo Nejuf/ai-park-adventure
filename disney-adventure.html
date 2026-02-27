@@ -920,7 +920,7 @@ function makeChoice(sceneIndex, choiceIndex) {
   }
 
   renderScene(nextScene);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('sceneContainer').scrollIntoView({ behavior: 'smooth' });
 }
 
 function enjoymentRating() {
