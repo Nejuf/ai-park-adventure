@@ -454,8 +454,7 @@ const scenes = [
     emoji: '💻',
     title: 'So. You\'re Actually Doing This.',
     body: [
-      'You\'ve committed. The kids have been asking every day for three months and you finally said yes.',
-      'Now the real question: when to go? The Disneyland calendar fills up fast, and not every day costs the same.'
+      'The Disneyland calendar fills up fast, and not every day costs the same.'
     ],
     question: 'When do you want to go?',
     costs: [],
@@ -471,14 +470,13 @@ const scenes = [
     emoji: '🎟️',
     title: 'Buy Tickets. Simple, Right?',
     body: [
-      'There are 12 ticket types. Prices change every single day based on crowd demand. The website shows you a calendar full of colors you don\'t fully understand.',
-      'For a family of 4, one day. You have to pick.'
+      'There are 4 ticket types. Prices change every single day based on crowd demand. The website shows you a calendar full of colors you don\'t fully understand.',
     ],
     question: 'One park or two?',
     costs: [],
     choices: [
-      { text: '🎡 One park only — we\'ll make it work', cost: (ch) => ch.find(c => c.data?.season === 'peak') ? 718 : 446, next: 2, data: { parks: 1 } },
-      { text: '🎢 Add Park Hopper — unlock California Adventure too', cost: (ch) => (ch.find(c => c.data?.season === 'peak') ? 718 : 446) + 440, note: 'Unlocks both parks. Activates at 11am.', next: 2, data: { parks: 2 } },
+      { text: '🎡 Main park only', cost: (ch) => ch.find(c => c.data?.season === 'peak') ? 718 : 446, note: 'Just Disneyland is enough', next: 2, data: { parks: 1 } },
+      { text: '🎢 Add Park Hopper — unlocks California Adventure too', cost: (ch) => (ch.find(c => c.data?.season === 'peak') ? 718 : 446) + 440, note: 'Unlocks both parks. Activates at 11am.', next: 2, data: { parks: 2 }, enjoyment: 8 },
     ]
   },
 
@@ -488,14 +486,14 @@ const scenes = [
     emoji: '🏨',
     title: 'Where Will You Stay?',
     body: [
-      'Disney official hotels include early park entry and a free shuttle to the gate. They are expensive.',
-      'Off-site hotels are a fraction of the price. You\'ll manage your own way to the park each morning.'
+      'You came for the park, and staying at the Disney Resort might make it easier to relax and enjoy.',
+      'But they are expensive...'
     ],
     question: 'Where will you stay?',
     costs: [],
     choices: [
-      { text: '🏰 Disney official hotel — 2 nights', cost: 750, note: 'Includes shuttle and early park entry.', next: 3, data: { hotel: 'disney' }, enjoyment: 10 },
-      { text: '🏩 Off-site hotel — 2 nights', cost: 260, note: 'Much cheaper. You\'ll figure out transportation.', next: 3, data: { hotel: 'offsite' }, enjoyment: -5 },
+      { text: '🏰 Disney Resort — 2 nights', cost: 1500, note: 'Includes shuttle and early park entry.', next: 3, data: { hotel: 'disney' }, enjoyment: 10 },
+      { text: '🏩 Off-site hotel — 2 nights', cost: 340, note: 'Much cheaper. You\'ll figure out transportation.', next: 3, data: { hotel: 'offsite' }, enjoyment: -5 },
     ]
   },
 
@@ -505,13 +503,13 @@ const scenes = [
     emoji: '✈️',
     title: 'Getting the Family to Anaheim',
     body: [
-      'You\'re in the Bay Area. It\'s a 6-hour drive or a 1-hour flight — with two kids under 10, everyone has strong opinions.'
+      'You live near Las Vegas. It\'s a 5-hour drive or a 1-hour flight — with two kids under 10, everyone has strong opinions.'
     ],
     question: 'How will the family get to Anaheim?',
     costs: [],
     choices: [
-      { text: '🚗 Drive down — road trip!', cost: 85, label: 'Gas & tolls (outbound trip)', note: 'Gas, tolls, and 6 hours of "are we there yet." Return trip billed separately.', next: 4, data: { travel: 'drive' } },
-      { text: '✈️ Fly — 4 tickets', cost: 480, label: 'Flights — 4 tickets (outbound)', note: 'An hour in the air instead of six on the road. Return flights billed separately.', next: 4, data: { travel: 'fly' } },
+      { text: '🚗 Drive down — road trip!', cost: 85, label: 'Gas & tolls', note: 'Gas, tolls, and 5 hours of "are we there yet?"', next: 4, data: { travel: 'drive' } },
+      { text: '✈️ Fly — 4 tickets', cost: 480, label: 'Flights — 4 tickets (outbound)', note: 'An hour in the air and no traffic.' , next: 4, data: { travel: 'fly' } },
     ]
   },
 
@@ -521,8 +519,7 @@ const scenes = [
     emoji: '🚌',
     title: 'You\'re Here. Now Get to the Park.',
     body: [
-      'The hotel is not the park. Getting from your room to the Disneyland entrance isn\'t as seamless as the website implies.',
-      '"Free parking" at the Disney hotel covers the hotel lot only — the park\'s own parking structure is a separate charge.'
+      'The hotel is not the park. Getting from your room to the Disneyland entrance isn\'t as seamless as the website implies.'
     ],
     question: 'How do you get from the hotel to the park?',
     costs: [],
@@ -533,11 +530,11 @@ const scenes = [
 
       opts.push(
         disney
-          ? { text: '🛎️ Take the free Disney resort shuttle', label: 'Disney resort shuttle', cost: 0, note: 'One of the few actual perks of staying on-site.', next: 5, enjoyment: 5 }
-          : { text: '🚌 Take the paid hotel shuttle to the park', label: 'Hotel shuttle to park (2 days)', cost: 144, note: 'Runs morning and evening. Adds up over two days.', next: 5, enjoyment: -5 }
+          ? { text: '🛎️ Take the free Disney Resort shuttle', label: 'Disney resort shuttle', cost: 0, note: 'One of the few actual perks of staying on-site.', next: 5, enjoyment: 5 }
+          : { text: '🚌 Wait for the paid (not cheap) hotel shuttle to the park', label: 'Hotel shuttle to park (2 days)', cost: 144, note: 'Runs morning and evening. Adds up over two days.', next: 5, enjoyment: -5 }
       );
 
-      opts.push({ text: '🚗 Uber to the park', label: 'Uber to/from park (2 days)', cost: 100, note: 'Convenient, but that\'s twice a day for two days.', next: 5, enjoyment: -3 });
+      opts.push({ text: '🚗 Uber to the park', label: 'Uber to/from park (2 days)', cost: 200, note: 'Convenient, but that\'s twice a day for two days.', next: 5, enjoyment: -3 });
 
       if (drove) {
         opts.push({ text: '🚗 Drive + park at the Disneyland structure', label: 'Park parking (2 days)', cost: 80, note: 'You drove here. Might as well use the car.', next: 5, enjoyment: -5 });
@@ -554,13 +551,13 @@ const scenes = [
     title: 'Inside the Gates — About Those Lines',
     body: [
       'FastPass is gone. It\'s not even Genie+ anymore. Disney renamed it "Lightning Lane" and it is not free.',
-      'The standby lines for popular rides can be long. You can pay to skip them, or you can wait with everyone else.'
+      'The lines for the rides look long. You can pay to skip them, or you can wait with everyone else.'
     ],
     question: 'Want to pay to skip the lines?',
     costs: [],
     choices: [
       { text: '⚡ Yes — let\'s see what the options are', cost: 0, next: 'll_type', data: { ll: 'yes' } },
-      { text: '🐢 No thanks — we\'ll wait in the standby lines', cost: 0, note: 'Brave. Very brave.', next: 6, data: { ll: 'none' }, enjoyment: -5 },
+      { text: '🐢 No thanks — we\'ll wait in the standby lines', cost: 0, note: 'Godspeed.', next: 6, data: { ll: 'none' }, enjoyment: -10 },
     ]
   },
 
@@ -570,15 +567,15 @@ const scenes = [
     emoji: '🌭',
     title: 'It\'s Noon. Someone Is Hungry.',
     body: [
-      'You can bring food through bag check, but the line takes 20 minutes and the kids are already melting.',
+      'You can bring food through bag check, but the line takes 20 minutes and the kids are already melting, so you leave it in a locker.',
       'Counter service is everywhere. A Turkey Leg is iconic. Everything here will cost you.'
     ],
     question: 'What will the family eat?',
     costs: [],
     choices: [
-      { text: '🍔 Counter service meals for the family', cost: 270, label: 'Counter service meals (3 days)', note: 'Burgers, fries, 4 drinks. No characters. Covers all 3 days.', next: 7, data: { lunch: 'counter' } },
-      { text: '🎭 Character dining — meet characters while you eat', cost: 196, label: 'Character dining lunch', note: 'Sold out — reservations require 60 days advance booking.', next: 7, data: { lunch: 'character' }, disabled: true },
-      { text: '🥪 Snacks only — we\'ll survive', cost: 165, label: 'Snacks & quick bites (3 days)', note: 'Churros, popcorn, pretzels. Covers all 3 days.', next: 7, data: { lunch: 'snacks' } },
+      { text: '🍔 Counter service meals for the family', cost: 280, label: 'Counter service meals (3 days)', note: 'Burgers, fries, 4 drinks. No characters. Covers all 3 days.', next: 7, data: { lunch: 'counter' } },
+      { text: '🎭 Character dining — meet Disney characters while you eat!', cost: 196, label: 'Character dining lunch', note: 'Sold out — Oops! Reservations require booking exactly 60 days in advance.', next: 7, data: { lunch: 'character' }, disabled: true },
+      { text: '🥪 Snacks only — we\'ll survive', cost: 125, label: 'Snacks & quick bites (3 days)', note: 'Churros, popcorn, pretzels. Covers all 3 days.', next: 7, data: { lunch: 'snacks' } },
     ]
   },
 
@@ -598,9 +595,9 @@ const scenes = [
       return [
         { text: '🎩 Mickey ears for the kids', label: 'Mickey ears (×2)', cost: 70, note: 'Two pairs. They\'ll want them.', next: 8, enjoyment: 5 },
         hasPhotoIncluded
-          ? { text: '📸 Ears for everyone (PhotoPass included free with your pass)', label: 'Mickey ears (×4) — PhotoPass included', cost: 140, note: 'PhotoPass is included with your Lightning Lane pass.', next: 8, enjoyment: 10 }
-          : { text: '📸 PhotoPass for the family + ears for everyone', label: 'PhotoPass + Mickey ears (×4)', cost: 209, note: 'Unlimited park photos plus ears for all four.', next: 8, enjoyment: 10 },
-        { text: '🙅 We are not buying anything', cost: 0, note: '(You won\'t make it.)', next: 8, enjoyment: 3 },
+          ? { text: '📸 PhotoPass included free with your pass.', label: 'PhotoPass included', cost: 0, note: 'PhotoPass is included with your Lightning Lane (Multi/Premier) pass.', next: 8, enjoyment: 10, disabled: true }
+          : { text: '📸 PhotoPass for the family', label: 'PhotoPass', cost: 78, note: 'Professionally edited and customized park photos', next: 8, enjoyment: 10 },
+        { text: '🙅 We are not buying anything', cost: 0, note: 'The disappointment breaks your heart, but we can find better ways to spend.', next: 8, enjoyment: 3 },
       ];
     }
   },
@@ -611,12 +608,12 @@ const scenes = [
     emoji: '🌙',
     title: 'The End of the Happiest Day on Earth',
     body: [
-      'The kids are asleep standing up. You caved and did dinner at the Blue Bayou — you really wanted it too.',
-      'Three weeks later, you open the credit card statement.'
+      'The kids fall asleep standing up. You caved and bought dinner at the Blue Bayou — you really wanted it too.',
+      'You return home exhausted, but giddy from getting to share this special place with your kids.'
     ],
-    question: 'One last thing before you go...',
+    question: 'Three weeks later, you receive the credit card statement...',
     costs: (choices) => {
-      const items = [{ label: 'Blue Bayou dinner', amount: 95, enjoyment: 8 }];
+      const items = [{ label: 'Blue Bayou dinner', amount: 112, enjoyment: 8 }];
       if (choices.find(c => c.data?.travel === 'fly'))
         items.push({ label: 'Flights — 4 tickets (return)', amount: 480 });
       if (choices.find(c => c.data?.travel === 'drive'))
@@ -635,27 +632,34 @@ const llTypeScene = {
   emoji: '⚡',
   title: 'Which Lightning Lane Pass?',
   body: [
-    'There are three tiers. None of them are cheap, and none of them are priced consistently.',
-    '<strong style="color:var(--gold)">Multi Pass</strong>: Up to 3 rides per day. Each ride requires reserving a 1-hour return window — show up outside that window and you\'re out of luck. Tier 1 rides (the most popular) are limited to just 1 advance reservation. Several top attractions — including Star Wars: Rise of the Resistance — are <em>not available</em> with Multi Pass at all. Can be booked 3 days ahead, or 7 days if staying at a Disney resort — but return windows sell out fast.',
-    '<strong style="color:var(--gold)">Single Pass</strong>: One individual Lightning Lane reservation per pass. Also requires showing up within a 1-hour return window — and those windows sell out. Up to 2 purchases per day.',
-    '<strong style="color:var(--gold)">Premier Pass</strong>: Every Lightning Lane attraction in the park, once each, with no return windows. Walk up and tap in whenever you want. Premier Pass can only be purchased up to 7 days in advance for Disney Resort guests, or just 3 days in advance for everyone else — and booking windows sell out.',
-    'Prices change every single day. You won\'t know the exact total until you open the app at the park and purchase.'
+    'There are three types of passes. None of them are cheap, and they\'re all variable-priced.',
+
+    '<strong style="color:var(--gold)">Multi Pass</strong>: Up to 3 rides per day. Each ride requires reserving a 1-hour return (reservation) window in the app — show up outside that window and you\'re out of luck. <em>Tier 1</em> rides (the most popular) are limited to just 1 advance reservation. Several top attractions — including Star Wars: Rise of the Resistance — are <em>not available</em> with Multi Pass at all...',
+
+    '<strong style="color:var(--gold)">Single Pass</strong>: One individual Lightning Lane reservation per pass. Can be used for the top attractions. Up to 2 purchases per day. Requires a 1-hour reservation window.',
+
+    'Ride reservations can be booked 3 days ahead, or 7 days if staying at a Disney resort — and return windows sell out fast.',
+
+    '<strong style="color:var(--gold)">Premier Pass</strong>: Every Lightning Lane attraction in the park, once each, with no return windows. Walk up and tap in whenever you want. Premier Pass can only be purchased up to 7 days in advance for Disney Resort guests, or just 3 days in advance for everyone else.  Premier Pass is sold in limited quantities and may sell out before you visit.',
+
+
+    'Pass prices change every single day. You won\'t know the exact total until you open the app or visit the desk and purchase a Pass.'
   ],
-  question: 'Which Lightning Lane pass?',
+  question: 'Which Lightning Lane passes do you buy?',
   costs: [],
   choices: [
     {
       text: '⚡ Multi Pass — up to 3 rides with reserved windows',
-      cost: (ch) => ch.find(c => c.data?.season === 'peak') ? 140 : 100,
-      note: 'Tier 1 limited to 1 advance pick. Rise of the Resistance not included. 1-hour windows required.',
+      cost: (ch) => ch.find(c => c.data?.season === 'peak') ? 240 : 150,
+      note: 'This should be enough, right?',
       next: 6,
       data: { ll: 'multi' },
       enjoyment: -3
     },
     {
       text: '⚡ Single Pass — individual premium ride reservations',
-      cost: (ch) => ch.find(c => c.data?.season === 'peak') ? 88 : 60,
-      note: 'One ride per pass. 1-hour return window required.',
+      cost: (ch) => ch.find(c => c.data?.season === 'peak') ? 160 : 80,
+      note: 'We at least want to make sure we get to ride our top picks.',
       next: 6,
       data: { ll: 'single' },
       enjoyment: -3
@@ -663,7 +667,7 @@ const llTypeScene = {
     {
       text: '⚡ Premier Pass — every Lightning Lane ride, no windows',
       cost: (ch) => ch.find(c => c.data?.season === 'peak') ? 1396 : 996,
-      note: 'No reservations, no windows, no stress. Just tap and go.',
+      note: 'No reservations, no windows, no stress. Just tap and go. Lucky they still had some available.',
       next: 6,
       data: { ll: 'premier' },
       enjoyment: 5
@@ -685,8 +689,8 @@ const llTronRejectScene = {
   question: 'What do you do?',
   costs: [],
   choices: [
-    { text: '💳 Buy Single Passes for the family', cost: 88, note: 'It was right there in the fine print.', next: 'll_window_missed', data: { boughtSingle: true }, enjoyment: -15 },
-    { text: '😞 Skip it — "maybe next time, guys"', cost: 0, note: 'Free. But the silence is expensive.', next: 'll_window_missed', data: { boughtSingle: false }, enjoyment: -10 },
+    { text: '💳 Buy Single Passes for the family', cost: 88, note: 'It was right there in the fine print.', next: 'll_window_missed', data: { boughtSingle: true }, enjoyment: 15 },
+    { text: '😞 Skip it — "maybe next time, guys"', cost: 0, note: 'Free. But the silence is expensive.', next: 'll_window_missed', data: { boughtSingle: false }, enjoyment: -15 },
   ]
 };
 
@@ -740,7 +744,7 @@ const llStandbyScene = {
   question: 'Keep going?',
   costs: [],
   choices: [
-    { text: '😮‍💨 Keep going — we didn\'t come here to give up', cost: 0, next: 7, enjoyment: -20 },
+    { text: '😮‍💨 Keep going — we didn\'t come here to give up', cost: 0, next: 7, enjoyment: -10 },
   ]
 };
 
@@ -813,10 +817,8 @@ function renderLanding() {
     <div class="scene">
       <span class="scene-emoji">✨</span>
       <h2>Your Kids Have Been Asking for Months</h2>
-      <p>Every road trip, every birthday candle, every "can we <em>please</em> go to Disneyland" — three months of relentless campaigning from the back seat. You finally said yes.</p>
-      <p>You picture the look on their faces walking through those gates. The castle. The music. The magic.</p>
-      <p>You open the browser. The homepage is beautiful — fireworks, smiling families, zero prices anywhere. There's a button that says "Plan Your Trip."</p>
-      <p>You click it.</p>
+      <p>Every road trip, every birthday candle, it's: "can we <em>please</em> go to Disneyland?" — three months of relentless campaigning. You finally said yes.</p>
+      <p>You picture the look on their faces walking through those gates. The castle. The music. The <em>magic</em>...</p>
       <button class="plan-trip-btn" onclick="startGame()">✨ Plan Your Trip</button>
     </div>
   `;
@@ -928,15 +930,15 @@ function enjoymentRating() {
   if (score >= 80) return '✨ True Disney Magic';
   if (score >= 60) return '😄 Worth It (Mostly)';
   if (score >= 40) return '😅 We Survived';
-  if (score >= 20) return '😬 Character Building';
+  if (score >= 20) return '🫠 Generational Trauma';
   return '🫠 Generational Trauma';
 }
 
 function walletRating(score) {
-  if (score >= 80) return '💰 Found the Deals';
+  if (score >= 80) return '💰 Frugal to a Fault';
   if (score >= 60) return '💳 Reasonable Spender';
   if (score >= 40) return '💸 You Lived a Little';
-  if (score >= 20) return '🏦 Investment-Level Trip';
+  if (score >= 20) return '🪙 Financially Shattered';
   return '🪙 Financially Shattered';
 }
 
@@ -964,7 +966,7 @@ function renderBill() {
   const rating = enjoymentRating();
   const enjoymentEmoji = state.enjoyment >= 70 ? '😊' : state.enjoyment >= 45 ? '😐' : '😰';
 
-  const walletScore = Math.max(0, Math.min(100, Math.round(100 - finalTotal / 45)));
+  const walletScore = Math.max(0, Math.min(100, Math.round(100 - finalTotal / 75)));
   const walletLabel = walletRating(walletScore);
   const walletEmoji = walletScore >= 70 ? '😊' : walletScore >= 40 ? '😐' : '😰';
 
@@ -1009,7 +1011,9 @@ function renderBill() {
       </p>
       <p style="font-size:0.9rem;color:rgba(253,246,227,0.7);margin-top:0.75rem;">
         The average American family of 4 spends <strong style="color:var(--gold);">$5,000–$6,500</strong> on a 3-day Disneyland trip when all costs are included.
-        Disney's operating income in 2023 was <strong style="color:var(--gold);">$1.9 billion</strong> from its theme parks division alone.
+      </p>
+      <p style="font-size:0.9rem;color:rgba(253,246,227,0.7);margin-top:0.75rem;">
+        Disney's operating income in 2025 was a record-breaking <strong style="color:var(--gold);">$10 billion</strong> from its theme parks division alone.  Are they struggling to manage costs, or are they gouging customers?
       </p>
       <button class="restart-btn" onclick="restartGame()">🔄 Try a Different Path</button>
     </div>
